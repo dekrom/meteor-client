@@ -49,10 +49,24 @@ public class BlockIterator {
         int py = mc.player.getBlockY();
         int pz = mc.player.getBlockZ();
 
+        scan(px, py, pz);
+
+        hRadius = 0;
+        vRadius = 0;
+
+        for (Callback callback : callbacks) callbackPool.free(callback);
+        callbacks.clear();
+
+        for (Runnable callback : afterCallbacks) callback.run();
+        afterCallbacks.clear();
+    }
+
+    private static void scan(int px, int py, int pz) {
         for (int x = px - hRadius; x <= px + hRadius; x++) {
             for (int z = pz - hRadius; z <= pz + hRadius; z++) {
                 for (int y = Math.max(mc.world.getBottomY(), py - vRadius); y <= py + vRadius; y++) {
-                    if (y > mc.world.getHeight()) break;
+                    if (callbacks.isEmpty()) return;
+                    if (y > mc.world.getTopYInclusive()) break;
 
                     blockPos.set(x, y, z);
                     BlockState blockState = mc.world.getBlockState(blockPos);
@@ -67,21 +81,16 @@ public class BlockIterator {
                         if (dx <= callback.hRadius && dy <= callback.vRadius && dz <= callback.hRadius) {
                             disableCurrent = false;
                             callback.function.accept(blockPos, blockState);
-                            if (disableCurrent) it.remove();
+
+                            if (disableCurrent) {
+                                it.remove();
+                                callbackPool.free(callback);
+                            }
                         }
                     }
                 }
             }
         }
-
-        hRadius = 0;
-        vRadius = 0;
-
-        for (Callback callback : callbacks) callbackPool.free(callback);
-        callbacks.clear();
-
-        for (Runnable callback : afterCallbacks) callback.run();
-        afterCallbacks.clear();
     }
 
     public static void register(int horizontalRadius, int verticalRadius, BiConsumer<BlockPos, BlockState> function) {
