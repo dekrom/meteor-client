@@ -54,7 +54,11 @@ public abstract class LevelRendererMixin implements ILevelRenderer {
     @Unique
     private FeatureRenderDispatcher renderDispatcher;
     @Unique
-    private final OutlineRenderCommandQueue outlineRenderCommandQueue = new OutlineRenderCommandQueue();
+    private RenderBuffers outlineRenderBuffers;
+    @Unique
+    private final OutlineRenderCommandQueue chamsRenderCommandQueue = new OutlineRenderCommandQueue();
+    @Unique
+    private final OutlineRenderCommandQueue entityOutlineRenderCommandQueue = new OutlineRenderCommandQueue();
 
     @Inject(method = "checkPoseStack", at = @At("HEAD"), cancellable = true)
     private void onCheckPoseStack(PoseStack poseStack, CallbackInfo ci) {
@@ -85,8 +89,9 @@ public abstract class LevelRendererMixin implements ILevelRenderer {
     @Inject(method = "submitEntities", at = @At("TAIL"))
     private void onSubmitEntities(PoseStack poseStack, LevelRenderState levelRenderState, SubmitNodeCollector output, CallbackInfo ci) {
         if (renderDispatcher == null) {
+            outlineRenderBuffers = new RenderBuffers(0);
             renderDispatcher = new FeatureRenderDispatcher(
-                renderBuffers,
+                outlineRenderBuffers,
                 mc.getModelManager(),
                 mc.getAtlasManager(),
                 mc.font,
@@ -94,14 +99,13 @@ public abstract class LevelRendererMixin implements ILevelRenderer {
             );
         }
 
-        draw(levelRenderState, poseStack, PostProcessShaders.CHAMS, _ -> Color.WHITE);
-        draw(levelRenderState, poseStack, PostProcessShaders.ENTITY_OUTLINE, entity -> Modules.get().get(ESP.class).getColor(entity));
+        draw(levelRenderState, poseStack, PostProcessShaders.CHAMS, chamsRenderCommandQueue, _ -> Color.WHITE);
+        draw(levelRenderState, poseStack, PostProcessShaders.ENTITY_OUTLINE, entityOutlineRenderCommandQueue, entity -> Modules.get().get(ESP.class).getColor(entity));
     }
 
     @Unique
-    private void draw(LevelRenderState worldState, PoseStack matrices, EntityShader shader, Function<Entity, Color> colorGetter) {
+    private void draw(LevelRenderState worldState, PoseStack matrices, EntityShader shader, OutlineRenderCommandQueue commandQueue, Function<Entity, Color> colorGetter) {
         var camera = worldState.cameraRenderState.pos;
-        var empty = true;
 
         for (var state : worldState.entityRenderStates) {
             Entity entity = ((IEntityRenderState) state).meteor$getEntity();
@@ -111,41 +115,55 @@ public abstract class LevelRendererMixin implements ILevelRenderer {
 
             var color = colorGetter.apply(entity);
             if (color == null) continue;
-            outlineRenderCommandQueue.setColor(color);
+            commandQueue.setColor(color);
 
             var renderer = entityRenderDispatcher.getRenderer(state);
             var offset = renderer.getRenderOffset(state);
 
             matrices.pushPose();
             matrices.translate(state.x - camera.x + offset.x, state.y - camera.y + offset.y, state.z - camera.z + offset.z);
-            renderer.submit(state, matrices, outlineRenderCommandQueue, worldState.cameraRenderState);
+            renderer.submit(state, matrices, commandQueue, worldState.cameraRenderState);
             matrices.popPose();
-
-            empty = false;
-        }
-
-        if (empty)
-            return;
-
-        meteor$pushEntityOutlineFramebuffer(shader.framebuffer);
-        try {
-            try (var frame = renderDispatcher.prepareFrame(outlineRenderCommandQueue)) {
-                frame.executeOutline();
-            }
-        } finally {
-            outlineRenderCommandQueue.submitsPerOrder.clear();
-            meteor$popEntityOutlineFramebuffer();
         }
     }
 
-    @Inject(method = "lambda$addMainPass$0", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/feature/FeatureRenderDispatcher$PreparedFrame;executeOutline()V", shift = At.Shift.AFTER))
+    // executeOutline must run during the main pass, before vanilla uploads its staged buffers.
+    @Inject(method = "lambda$addMainPass$0", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/feature/FeatureRenderDispatcher$PreparedFrame;executeOutline()V"))
     private void addMainPass$submitEntityVertices(CallbackInfo ci) {
+        drawOutline(PostProcessShaders.CHAMS, chamsRenderCommandQueue);
+        drawOutline(PostProcessShaders.ENTITY_OUTLINE, entityOutlineRenderCommandQueue);
         PostProcessShaders.submitEntityVertices();
+    }
+
+    @Unique
+    private void drawOutline(EntityShader shader, OutlineRenderCommandQueue commandQueue) {
+        if (commandQueue.submitsPerOrder.isEmpty()) return;
+
+        meteor$pushEntityOutlineFramebuffer(shader.framebuffer);
+        try {
+            try (var frame = renderDispatcher.prepareFrame(commandQueue)) {
+                frame.executeOutline();
+            }
+        } finally {
+            commandQueue.submitsPerOrder.clear();
+            meteor$popEntityOutlineFramebuffer();
+        }
     }
 
     @Inject(method = "resize", at = @At("HEAD"))
     private void onResize(int width, int height, CallbackInfo ci) {
         PostProcessShaders.onResized(width, height);
+    }
+
+    @Inject(method = "endFrame", at = @At("TAIL"))
+    private void onEndFrame(CallbackInfo ci) {
+        if (outlineRenderBuffers != null) outlineRenderBuffers.endFrame();
+    }
+
+    @Inject(method = "close", at = @At("TAIL"))
+    private void onClose(CallbackInfo ci) {
+        if (outlineRenderBuffers != null) outlineRenderBuffers.close();
+        if (renderDispatcher != null) renderDispatcher.close();
     }
 
     // ILevelRenderer
@@ -162,9 +180,7 @@ public abstract class LevelRendererMixin implements ILevelRenderer {
     @Shadow
     @Final
     private EntityRenderDispatcher entityRenderDispatcher;
-    @Shadow
-    @Final
-    private RenderBuffers renderBuffers;
+
     @Unique
     private Stack<RenderTarget> framebufferStack;
 
