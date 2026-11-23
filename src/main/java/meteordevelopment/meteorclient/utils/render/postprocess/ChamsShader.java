@@ -22,6 +22,7 @@ import meteordevelopment.meteorclient.utils.render.color.Color;
 import meteordevelopment.orbit.EventHandler;
 import net.minecraft.client.renderer.DynamicUniformStorage;
 import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.util.PngInfo;
 import net.minecraft.world.entity.Entity;
 import org.jspecify.annotations.NonNull;
 import org.lwjgl.stb.STBImage;
@@ -55,12 +56,15 @@ public class ChamsShader extends EntityShader {
                     continue;
                 }
 
-                data = TextureUtil.readResource(optional.get().open());
+                data = TextureUtil.readResource(optional.get().open()).rewind();
+
+                if (fileFormat.equals("png")) {
+                    PngInfo.validateHeader(data);
+                    data.rewind();
+                }
                 break;
             }
             if (data == null) return;
-
-            data.rewind();
 
             try (MemoryStack stack = MemoryStack.stackPush()) {
                 IntBuffer width = stack.mallocInt(1);
