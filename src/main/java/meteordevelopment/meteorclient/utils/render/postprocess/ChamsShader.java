@@ -15,6 +15,7 @@ import meteordevelopment.meteorclient.utils.PostInit;
 import meteordevelopment.orbit.EventHandler;
 import net.minecraft.entity.Entity;
 import net.minecraft.resource.Resource;
+import net.minecraft.util.PngMetadata;
 import org.lwjgl.stb.STBImage;
 import org.lwjgl.system.MemoryStack;
 
@@ -45,12 +46,15 @@ public class ChamsShader extends EntityShader {
                     continue;
                 }
 
-                data = TextureUtil.readResource(optional.get().getInputStream());
+                data = TextureUtil.readResource(optional.get().getInputStream()).rewind();
+
+                if (fileFormat.equals("png")) {
+                    PngMetadata.validate(data);
+                    data.rewind();
+                }
                 break;
             }
             if (data == null) return;
-
-            data.rewind();
 
             try (MemoryStack stack = MemoryStack.stackPush()) {
                 IntBuffer width = stack.mallocInt(1);
