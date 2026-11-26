@@ -57,6 +57,7 @@ Fixes this fork carries that are not in the table above.
 
 - Trail crashed on particle types that need parameters
 - Better Chat timestamps crashed on a fresh install until the seconds setting was changed once
+- Xray's fluid mixin crashed on world join with newer Sodium builds, which removed the `isFluidSideExposed` overload it hooked
 - Nether and End waypoints and markers saved as `minecraft:the_nether`/`minecraft:the_end` loaded as Overworld once upstream stopped writing that form
 
 ## Later upstream fixes
