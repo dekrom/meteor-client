@@ -22,7 +22,7 @@ Upstream no longer builds 26.2, so they stay here for good.
 | Chams leaves the polygon offset enabled when NoRender cancels a dead entity | [#6628](https://github.com/MeteorDevelopment/meteor-client/pull/6628) |
 | ElytraFly Bounce recasts when *any* living entity stops gliding, sending a stray packet | [#6629](https://github.com/MeteorDevelopment/meteor-client/pull/6629) |
 | Config saves are not atomic when `/tmp` is a separate mount, which truncates the file first | [#6630](https://github.com/MeteorDevelopment/meteor-client/pull/6630) |
-| ESP fade distance is squared twice, so the fade starts at 9 blocks on a setting of 3 | [#6631](https://github.com/MeteorDevelopment/meteor-client/pull/6631) |
+| ESP fade distance is squared twice, so the fade starts at 9 blocks on a setting of 3 | [#6631](https://github.com/MeteorDevelopment/meteor-client/pull/6631), merged upstream for 26.3 |
 | Bold Italic fonts are saved as `"Bold Italic"` and loaded with `valueOf`, so they never persist | [#6632](https://github.com/MeteorDevelopment/meteor-client/pull/6632) |
 | The enchantment name cache is the one cache not cleared on resource reload | [#6634](https://github.com/MeteorDevelopment/meteor-client/pull/6634) |
 | Hud text width counts the shadow offset twice, padding every shadowed element | [#6635](https://github.com/MeteorDevelopment/meteor-client/pull/6635) |
@@ -57,6 +57,7 @@ Fixes this fork carries that are not in the table above.
 
 - Trail crashed on particle types that need parameters
 - Better Chat timestamps crashed on a fresh install until the seconds setting was changed once
+- Nether and End waypoints and markers saved as `minecraft:the_nether`/`minecraft:the_end` loaded as Overworld once upstream stopped writing that form
 
 ## Later upstream fixes
 
@@ -67,6 +68,9 @@ notes. Version updates, refactors, new modules and large rewrites were not taken
 
 The branch stays compatible with addons built against upstream's last 26.2 build: where a back-ported
 change removed or changed something an addon can call, the old member is kept as a delegate.
+One exception an addon can see: `Dimension.toString()` is the enum name again (`Dimension.toIdentifier()`
+gives the `minecraft:` id), because the namespaced name was the bug. For the same reason upstream's chunk-aware
+`BlockIterator` was not taken: it stops handing air-only chunk sections to callbacks that do not ask for them.
 
 ## Building
 
