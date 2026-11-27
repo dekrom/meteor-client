@@ -333,11 +333,14 @@ public class KillAura extends Module {
                 if (axeResult.found()) weaponResult = axeResult;
             }
 
-            if (!swapped) {
-                previousSlot  = mc.player.getInventory().selectedSlot;
-                swapped = true;
+            if (weaponResult.found()) {
+                if (!swapped) {
+                    previousSlot = mc.player.getInventory().selectedSlot;
+                    swapped = true;
+                }
+
+                InvUtils.swap(weaponResult.slot(), false);
             }
-            InvUtils.swap(weaponResult.slot(), false);
         }
 
         if (!itemInHand()) {
@@ -468,7 +471,7 @@ public class KillAura extends Module {
     }
 
     private boolean itemInHand() {
-        if (shouldShieldBreak()) return mc.player.getMainHandStack().getItem() instanceof AxeItem;
+        if (shouldShieldBreak() && mc.player.getMainHandStack().getItem() instanceof AxeItem) return true;
 
         return switch (weapon.get()) {
             case Axe -> mc.player.getMainHandStack().getItem() instanceof AxeItem;
