@@ -63,6 +63,7 @@ Fixes this fork carries that are not in the table above.
 - Xray's fluid mixin crashed on world join with Sodium 0.9.3, which removed the `isFluidSideExposed` overload it hooked
 - Binds loaded from a pre-26.3 config put right click on the middle button and middle click on the right one
 - Nether and End waypoints and markers saved as `minecraft:the_nether`/`minecraft:the_end` loaded as Overworld once upstream stopped writing that form
+- The armor hud's durability numbers were drawn under the armor icons with the custom font on
 
 ## Later upstream fixes
 
