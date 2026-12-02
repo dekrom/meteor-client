@@ -52,18 +52,19 @@ endpoint gets blocked by default rather than silently starting to phone home aft
 
 ## Other fixes
 
-Fixes this fork carries that are not in the table above.
+Fixes this fork carries that are not in the table above. The ones with a link were sent upstream later.
 
-- Caps Lock and Num Lock, which 26.3 reports in every key event, were recorded as modifiers of a bind
-- The keyboard hud read key state wrongly and drew the menu, ISO and A to D keys from the wrong codes
-- NoRender's block particle setting also muted the block breaking sound
-- HandView and ItemPhysics rotations accumulated every frame
+- Caps Lock and Num Lock, which 26.3 reports in every key event, were recorded as modifiers of a bind ([#6850](https://github.com/MeteorDevelopment/meteor-client/pull/6850))
+- Left Control and left Shift did not count as modifier keys when binding ([#6851](https://github.com/MeteorDevelopment/meteor-client/pull/6851))
+- The keyboard hud read key state wrongly and drew the menu, ISO and A to D keys from the wrong codes (the menu and ISO keys: [#6852](https://github.com/MeteorDevelopment/meteor-client/pull/6852))
+- NoRender's block particle setting also muted the block breaking sound ([#6853](https://github.com/MeteorDevelopment/meteor-client/pull/6853))
+- HandView and ItemPhysics rotations accumulated every frame ([#6854](https://github.com/MeteorDevelopment/meteor-client/pull/6854))
 - Trail crashed on particle types that need parameters (upstream fixed it later as well; this branch keeps its own version)
 - Better Chat timestamps crashed on a fresh install until the seconds setting was changed once
 - Xray's fluid mixin crashed on world join with Sodium 0.9.3, which removed the `isFluidSideExposed` overload it hooked
-- Binds loaded from a pre-26.3 config put right click on the middle button and middle click on the right one
-- Nether and End waypoints and markers saved as `minecraft:the_nether`/`minecraft:the_end` loaded as Overworld once upstream stopped writing that form
-- The armor hud's durability numbers were drawn under the armor icons with the custom font on
+- Binds loaded from a pre-26.3 config put right click on the middle button and middle click on the right one ([#6855](https://github.com/MeteorDevelopment/meteor-client/pull/6855), merged upstream)
+- Nether and End waypoints and markers saved as `minecraft:the_nether`/`minecraft:the_end` loaded as Overworld once upstream stopped writing that form ([#6856](https://github.com/MeteorDevelopment/meteor-client/pull/6856))
+- The armor hud's durability numbers were drawn under the armor icons with the custom font on ([#6849](https://github.com/MeteorDevelopment/meteor-client/pull/6849))
 
 ## Later upstream fixes
 
