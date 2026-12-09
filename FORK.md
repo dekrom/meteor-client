@@ -59,6 +59,7 @@ Fixes this fork carries that are not in the table above.
 - A bind with modifiers also toggled the module bound to the plain key (upstream merged this for 26.2)
 - The Sodium fluid opacity hook failed outside the dev environment, because its unmapped target descriptor never matched production Sodium
 - AutoEat never ate from the offhand, and BowSpam and `.drop` swapped a hotbar slot for an offhand stack, after back-ports that read the offhand as inventory index 40 (`SlotUtils.OFFHAND` stays 45 here)
+- Leaving a world could leave modules running in the main menu and crash the game, when a module switched others back on as it was turned off
 
 ## Later upstream fixes
 
