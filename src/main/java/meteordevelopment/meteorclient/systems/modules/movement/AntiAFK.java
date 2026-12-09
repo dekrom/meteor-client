@@ -207,8 +207,11 @@ public class AntiAFK extends Module {
 
         // Jump
         if (jump.get()) {
-            if (mc.options.jumpKey.isPressed()) mc.options.jumpKey.setPressed(false);
-            else if (random.nextInt(99) == 0) mc.options.jumpKey.setPressed(true);
+            if (mc.options.jumpKey.isPressed()) {
+                mc.options.jumpKey.setPressed(false);
+            } else if (mc.player.isOnGround() && random.nextInt(99) == 0) {
+                mc.options.jumpKey.setPressed(true);
+            }
         }
 
         // Swing
