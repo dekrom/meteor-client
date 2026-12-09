@@ -73,6 +73,7 @@ public class Modules extends System<Modules> {
     private final List<Module> active = new ArrayList<>();
     private Module moduleToBind;
     private boolean awaitingKeyRelease = false;
+    private boolean deactivating = false;
 
     public Modules() {
         super("modules");
@@ -161,6 +162,10 @@ public class Modules extends System<Modules> {
 
     public int getCount() {
         return moduleInstances.values().size();
+    }
+
+    public boolean isDeactivating() {
+        return deactivating;
     }
 
     public List<Module> getActive() {
@@ -352,15 +357,17 @@ public class Modules extends System<Modules> {
         }
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.LOW)
     private void onGameLeft(GameLeftEvent event) {
         synchronized (active) {
+            deactivating = true;
             for (Module module : modules) {
                 if (module.isActive() && !module.runInMainMenu) {
                     MeteorClient.EVENT_BUS.unsubscribe(module);
                     module.onDeactivate();
                 }
             }
+            deactivating = false;
         }
     }
 
