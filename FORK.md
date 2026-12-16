@@ -61,6 +61,7 @@ Fixes this fork carries that are not in the table above.
 - Nether and End waypoints and markers saved as `minecraft:the_nether`/`minecraft:the_end` loaded as Overworld once upstream stopped writing that form
 - The armor hud's durability numbers were drawn under the armor icons with the custom font on
 - Leaving a world could leave modules running in the main menu and crash the game, when a module switched others back on as it was turned off
+- Crystal Aura kept attacking mobs that were already dead
 
 ## Later upstream fixes
 
