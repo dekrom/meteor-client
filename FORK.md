@@ -61,6 +61,7 @@ Fixes this fork carries that are not in the table above.
 - Nether and End waypoints and markers saved as `minecraft:the_nether`/`minecraft:the_end` loaded as Overworld once upstream stopped writing that form
 - Xray hooked a Sodium fluid side check that Sodium 0.9.4-beta.1 removes; it now hooks the overload that 0.8.9, 0.9.2 and that beta all have
 - Leaving a world could leave modules running in the main menu and crash the game, when a module switched others back on as it was turned off
+- Crystal Aura kept attacking mobs that were already dead
 
 ## Later upstream fixes
 
