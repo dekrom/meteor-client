@@ -1214,11 +1214,12 @@ public class CrystalAura extends Module {
         for (Entity entity : mc.world.getEntities()) {
             // Ignore non-living
             if (!(entity instanceof LivingEntity livingEntity)) continue;
+            if (livingEntity.isDead() || !livingEntity.isAlive()) continue;
 
             // Player
             if (livingEntity instanceof PlayerEntity player) {
                 if (player.getAbilities().creativeMode || livingEntity == mc.player) continue;
-                if (!player.isAlive() || !Friends.get().shouldAttack(player)) continue;
+                if (!Friends.get().shouldAttack(player)) continue;
 
                 if (ignoreNakeds.get()) {
                     if (player.getOffHandStack().isEmpty()
