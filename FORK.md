@@ -57,6 +57,7 @@ Fixes this fork carries that are not in the table above.
 - Better Chat timestamps crashed on a fresh install until the seconds setting was changed once
 - A bind with modifiers also toggled the module bound to the plain key (upstream merged this for 26.2)
 - Leaving a world could leave modules running in the main menu and crash the game, when a module switched others back on as it was turned off
+- Crystal Aura kept attacking mobs that were already dead
 
 ## Later upstream fixes
 
