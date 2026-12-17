@@ -62,6 +62,7 @@ Fixes this fork carries that are not in the table above.
 - Leaving a world could leave modules running in the main menu and crash the game, when a module switched others back on as it was turned off
 - Crystal Aura kept attacking mobs that were already dead
 - AntiAFK's random jumps could open an elytra by jumping again in mid-air
+- Flamethrower could not burn animals standing in grass on servers, left fires that burned the drops, and turned and clicked when there was nothing to do
 
 ## Later upstream fixes
 
