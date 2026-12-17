@@ -60,6 +60,7 @@ Fixes this fork carries that are not in the table above.
 - Crystal Aura kept attacking mobs that were already dead
 - AntiAFK's random jumps could open an elytra by jumping again in mid-air
 - The armor hud's durability numbers were drawn under the armor icons
+- Flamethrower could not burn animals standing in grass on servers, left fires that burned the drops, and turned and clicked when there was nothing to do
 
 ## Later upstream fixes
 

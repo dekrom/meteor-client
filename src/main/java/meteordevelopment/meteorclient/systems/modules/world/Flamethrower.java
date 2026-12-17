@@ -9,20 +9,20 @@ import meteordevelopment.meteorclient.events.world.TickEvent;
 import meteordevelopment.meteorclient.settings.*;
 import meteordevelopment.meteorclient.systems.modules.Categories;
 import meteordevelopment.meteorclient.systems.modules.Module;
-import meteordevelopment.meteorclient.utils.misc.HorizontalDirection;
 import meteordevelopment.meteorclient.utils.player.FindItemResult;
 import meteordevelopment.meteorclient.utils.player.InvUtils;
 import meteordevelopment.meteorclient.utils.player.PlayerUtils;
 import meteordevelopment.meteorclient.utils.player.Rotations;
+import meteordevelopment.meteorclient.utils.world.BlockUtils;
 import meteordevelopment.orbit.EventHandler;
-import net.minecraft.block.Block;
-import net.minecraft.block.Blocks;
+import net.minecraft.block.AbstractFireBlock;
+import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.Items;
-import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 
@@ -33,9 +33,9 @@ public class Flamethrower extends Module {
 
     private final Setting<Double> distance = sgGeneral.add(new DoubleSetting.Builder()
         .name("distance")
-        .description("The maximum distance the animal has to be to be roasted.")
-        .min(0.0)
-        .defaultValue(5.0)
+        .description("The maximum distance the entity can be to be roasted.")
+        .defaultValue(4)
+        .range(0, 6)
         .build()
     );
 
@@ -48,7 +48,7 @@ public class Flamethrower extends Module {
 
     private final Setting<Boolean> putOutFire = sgGeneral.add(new BoolSetting.Builder()
         .name("put-out-fire")
-        .description("Tries to put out the fire when animal is low health, so the items don't burn.")
+        .description("Tries to put out the fire when an entity is low health, so the items don't burn.")
         .defaultValue(true)
         .build()
     );
@@ -62,13 +62,14 @@ public class Flamethrower extends Module {
 
     private final Setting<Integer> tickInterval = sgGeneral.add(new IntSetting.Builder()
         .name("tick-interval")
+        .description("The delay in ticks between setting entities on fire.")
         .defaultValue(5)
         .build()
     );
 
     private final Setting<Boolean> rotate = sgGeneral.add(new BoolSetting.Builder()
         .name("rotate")
-        .description("Automatically faces towards the animal roasted.")
+        .description("Rotates server-side towards the fire being started.")
         .defaultValue(true)
         .build()
     );
@@ -86,9 +87,7 @@ public class Flamethrower extends Module {
         .build()
     );
 
-    private Entity entity;
     private int ticks = 0;
-    private Hand hand;
 
     public Flamethrower() {
         super(Categories.World, "flamethrower", "Ignites every alive piece of food.");
@@ -96,53 +95,101 @@ public class Flamethrower extends Module {
 
     @Override
     public void onDeactivate() {
-        entity = null;
+        ticks = 0;
     }
 
     @EventHandler
     private void onTick(TickEvent.Pre event) {
-        entity = null;
-        ticks++;
         for (Entity entity : mc.world.getEntities()) {
-            if (!entities.get().contains(entity.getType()) || !PlayerUtils.isWithin(entity, distance.get())) continue;
-            if (entity == mc.player) continue;
-            if (!entity.isAlive() || entity.inPowderSnow || entity.isTouchingWaterOrRain() || entity.isFireImmune()) continue;
+            if (!isValidTarget(entity)) continue;
 
-            if (!targetBabies.get() && entity instanceof LivingEntity livingEntity && livingEntity.isBaby()) continue;
-
-            FindItemResult item = InvUtils.findInHotbar(itemStack -> (itemStack.isOf(Items.FLINT_AND_STEEL) || itemStack.isOf(Items.FIRE_CHARGE)) &&
-                (!itemStack.isDamageable() || !antiBreak.get() || itemStack.getDamage() < itemStack.getMaxDamage() - 1));
-            if (!InvUtils.swap(item.slot(), true)) return;
-
-            this.hand = item.getHand();
-            this.entity = entity;
-
-            if (rotate.get()) Rotations.rotate(Rotations.getYaw(entity.getBlockPos()), Rotations.getPitch(entity.getBlockPos()), -100, this::interact);
-            else interact();
-
-            return;
+            if (doAction(entity)) return;
         }
     }
 
-    private void interact() {
-        Block block = mc.world.getBlockState(entity.getBlockPos()).getBlock();
-        Block bottom = mc.world.getBlockState(entity.getBlockPos().down()).getBlock();
-        if (block == Blocks.WATER || bottom == Blocks.WATER || bottom == Blocks.DIRT_PATH) return;
-        if (block == Blocks.GRASS_BLOCK)  mc.interactionManager.attackBlock(entity.getBlockPos(), Direction.DOWN);
+    private boolean doAction(Entity entity) {
+        BlockPos feetPos = entity.getBlockPos();
+        BlockPos groundPos = feetPos.down();
+        BlockState feetState = mc.world.getBlockState(feetPos);
 
+        // Put out nearby fire if the entity gets low enough on health
         if (putOutFire.get() && entity instanceof LivingEntity animal && animal.getHealth() < 2) {
-            mc.interactionManager.attackBlock(entity.getBlockPos(), Direction.DOWN);
-            for (HorizontalDirection direction : HorizontalDirection.values()) {
-                mc.interactionManager.attackBlock(entity.getBlockPos().add(direction.offsetX, 0, direction.offsetZ), Direction.DOWN);
-            }
-        } else {
-            if (ticks >= tickInterval.get() && !entity.isOnFire()) {
-                mc.interactionManager.interactBlock(mc.player, hand, new BlockHitResult(
-                    entity.getEntityPos().subtract(new Vec3d(0, 1, 0)), Direction.UP, entity.getBlockPos().down(), false));
-                ticks = 0;
+            for (int x = -1; x <= 1; x++) {
+                for (int y = -1; y <= 0; y++) {
+                    for (int z = -1; z <= 1; z++) {
+                        BlockPos relativePos = feetPos.add(x, y, z);
+                        if (mc.world.getBlockState(relativePos).getBlock() instanceof AbstractFireBlock) {
+                            breakBlock(relativePos);
+                            return true;
+                        }
+                    }
+                }
             }
         }
 
+        if (!entity.isOnFire() && getFireItem().found()) {
+            // Remove grass/flowers in the way
+            if (ticks >= tickInterval.get() - 1 && !(feetState.getBlock() instanceof AbstractFireBlock)) {
+                if (BlockUtils.canBreak(feetPos, feetState) && BlockUtils.canInstaBreak(feetPos)) {
+                    breakBlock(feetPos);
+                    return true;
+                }
+            }
+
+            // Ignite!
+            if (ticks++ >= tickInterval.get() && AbstractFireBlock.canPlaceAt(mc.world, feetPos, Direction.DOWN)) {
+                placeFire(feetPos, groundPos);
+                ticks = 0;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void breakBlock(BlockPos blockPos) {
+        if (rotate.get()) {
+            Rotations.rotate(Rotations.getYaw(blockPos), Rotations.getPitch(blockPos), -100, () -> BlockUtils.breakBlock(blockPos, true));
+        } else {
+            BlockUtils.breakBlock(blockPos, true);
+        }
+    }
+
+    private void placeFire(BlockPos feetPos, BlockPos groundPos) {
+        Vec3d point = Vec3d.ofBottomCenter(feetPos);
+        if (rotate.get()) {
+            Rotations.rotate(Rotations.getYaw(point), Rotations.getPitch(point), -100, () -> interact(point, groundPos));
+        } else {
+            interact(point, groundPos);
+        }
+    }
+
+    private void interact(Vec3d point, BlockPos blockPos) {
+        FindItemResult tool = getFireItem();
+        if (!tool.found()) return;
+
+        InvUtils.swap(tool.slot(), true);
+
+        BlockUtils.interact(new BlockHitResult(point, Direction.UP, blockPos, false), tool.getHand(), false);
+
         InvUtils.swapBack();
+    }
+
+    private FindItemResult getFireItem() {
+        return InvUtils.findInHotbar(stack -> {
+            if (stack.isOf(Items.FLINT_AND_STEEL)) {
+                return !antiBreak.get() || stack.getDamage() < stack.getMaxDamage() - 1;
+            }
+            return stack.isOf(Items.FIRE_CHARGE);
+        });
+    }
+
+    private boolean isValidTarget(Entity entity) {
+        if (!PlayerUtils.isWithin(entity, distance.get())) return false;
+        if (entity.equals(mc.player) || entity.equals(mc.getCameraEntity())) return false;
+        if (!(entity instanceof LivingEntity livingEntity)) return false;
+        if (livingEntity.isDead() || !entity.isAlive()) return false;
+        if (!entities.get().contains(entity.getType())) return false;
+        if (entity.inPowderSnow || entity.isTouchingWaterOrRain() || entity.isFireImmune()) return false;
+        return targetBabies.get() || !livingEntity.isBaby();
     }
 }
