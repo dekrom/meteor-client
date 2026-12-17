@@ -65,6 +65,7 @@ Fixes this fork carries that are not in the table above.
 - AntiAFK's random jumps could open an elytra by jumping again in mid-air
 - A text box whose suggestions are wider than the box crashed the game
 - The armor hud's durability numbers were drawn under the armor icons
+- Flamethrower could not burn animals standing in grass on servers, left fires that burned the drops, and turned and clicked when there was nothing to do
 
 ## Later upstream fixes
 
