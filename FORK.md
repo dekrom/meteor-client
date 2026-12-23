@@ -64,6 +64,7 @@ Fixes this fork carries that are not in the table above.
 - Crystal Aura kept attacking mobs that were already dead
 - AntiAFK's random jumps could open an elytra by jumping again in mid-air
 - A text box whose suggestions are wider than the box crashed the game
+- The armor hud's durability numbers were drawn under the armor icons
 
 ## Later upstream fixes
 
