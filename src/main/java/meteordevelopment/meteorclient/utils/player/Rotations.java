@@ -182,6 +182,9 @@ public class Rotations {
             rotation.runCallback();
         }
 
+        // A callback that left the game cleared the list, and there is no player anymore.
+        if (rotations.isEmpty()) return;
+
         // Return client to old rotation
         if (movementCorrection() != Correction.Client) {
             setClientRotation(preYaw, prePitch);
