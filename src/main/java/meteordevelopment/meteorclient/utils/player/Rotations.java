@@ -40,6 +40,9 @@ public class Rotations {
 
     public static boolean rotating = false;
 
+    private static ClientInput correctedInput;
+    private static Input pressedKeys, correctedKeys;
+
     @Deprecated
     public static int rotationTimer;
 
@@ -283,12 +286,28 @@ public class Rotations {
     }
 
     public static void setCorrectedPlayerInput(ClientInput input) {
-        input.keyPresses = getInputFromRelativeYaw(input.keyPresses);
+        correctedInput = input;
+        pressedKeys = input.keyPresses;
+        correctedKeys = getInputFromRelativeYaw(pressedKeys);
+        input.keyPresses = correctedKeys;
 
         // The movement vector must be adjusted according to the new input.
         int x = (input.keyPresses.left() ? 1 : 0) - (input.keyPresses.right() ? 1 : 0);
         int y = (input.keyPresses.forward() ? 1 : 0) - (input.keyPresses.backward() ? 1 : 0);
         input.moveVector = new Vec2(x, y).normalized();
+    }
+
+    // The corrected keys are only for the tick they were corrected in. An input that doesn't read the keyboard every tick,
+    // like CustomPlayerInput, would keep them and its module would press the next keys on top of them.
+    @EventHandler(priority = EventPriority.HIGHEST + 60)
+    private static void restorePlayerInput(TickEvent.Pre event) {
+        if (correctedInput == null) return;
+
+        // Keys that were set in the meantime stay.
+        if (correctedInput.keyPresses == correctedKeys) correctedInput.keyPresses = pressedKeys;
+
+        correctedInput = null;
+        pressedKeys = correctedKeys = null;
     }
 
     private static Input getInputFromRelativeYaw(Input input) {
