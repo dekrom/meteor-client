@@ -20,6 +20,9 @@ These were sent upstream as pull requests and are kept here until they land.
 ## Other fixes
 
 - Better Chat timestamps crashed on a fresh install until the seconds setting was changed once
+- The keyboard hud always drew the key that opens the modules screen as held, and read it as a mouse button
+  when it was A to D
+- The Super keys did not count as the Super modifier in the event of their own press and release
 - Text boxes never started SDL text input, so typing into any Meteor text box did nothing
 - The 26.4 update left line smoothing out, so tracers and box outlines had hard edges. They are
   smoothed again with the OpenGL backend. The Vulkan backend, which Minecraft picks by default since
@@ -32,7 +35,8 @@ These were sent upstream as pull requests and are kept here until they land.
   while a module rotated and free look was on
 - The 26.4 update clamps with `Math.clamp`, which throws when the bounds cross. With the theme's scale
   at a value such as 1.1, about half of all windows crashed as soon as they were drawn. So did a slider
-  whose setting starts above the end of the slider, and dragging a HUD selection larger than the window
+  whose setting starts above the end of the slider, a text box whose suggestions are wider than the box, and
+  dragging a HUD selection larger than the window
 - With Minecraft's GUI scale above 1, scrolling or a new layout lost track of the mouse, so the next
   click did nothing or hit another widget until the mouse moved
 - No Slow's fluid drag and Flight's Velocity mode did nothing in fluids: the player moved in water as
