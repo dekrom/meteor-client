@@ -20,6 +20,11 @@ These were sent upstream as pull requests and are kept here until they land.
 
 - Better Chat timestamps crashed on a fresh install until the seconds setting was changed once
 - Text boxes never started SDL text input, so typing into any Meteor text box did nothing on 26.3
+- Leaving the game inside a rotation callback crashed the next tick handler
+- With silent movement correction, Baritone walked where the camera looked instead of along its path
+  while a module rotated and free look was on
+- Silent movement correction left the keys it had turned in Highway Builder's input, so with rotations on the
+  builder stood still or walked sideways
 
 ## Network changes
 
