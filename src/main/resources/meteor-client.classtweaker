@@ -40,3 +40,6 @@ accessible method com/mojang/blaze3d/pipeline/RenderPipeline$Builder <init> ()V
 
 # ItemPhysics
 accessible field net/minecraft/client/renderer/item/ItemStackRenderState$LayerRenderState quads Lnet/minecraft/client/resources/model/geometry/ItemQuads;
+
+# Rotations
+accessible field net/minecraft/client/player/ClientInput moveVector Lnet/minecraft/world/phys/Vec2;

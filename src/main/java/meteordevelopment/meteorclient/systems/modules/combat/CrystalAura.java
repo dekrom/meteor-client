@@ -421,10 +421,10 @@ public class CrystalAura extends Module {
 
     // Render
 
-    public final Setting<SwingMode> swingMode = sgRender.add(new EnumSetting.Builder<SwingMode>()
+    public final Setting<CrystalAura.SwingMode> swingMode = sgRender.add(new EnumSetting.Builder<CrystalAura.SwingMode>()
         .name("swing-mode")
         .description("How to swing when placing.")
-        .defaultValue(SwingMode.Both)
+        .defaultValue(CrystalAura.SwingMode.Both)
         .build()
     );
 
@@ -1205,11 +1205,12 @@ public class CrystalAura extends Module {
         for (Entity entity : mc.level.entitiesForRendering()) {
             // Ignore non-living
             if (!(entity instanceof LivingEntity livingEntity)) continue;
+            if (livingEntity.isDeadOrDying() || !livingEntity.isAlive()) continue;
 
             // Player
             if (livingEntity instanceof Player player) {
                 if (player.getAbilities().instabuild || livingEntity == mc.player) continue;
-                if (!player.isAlive() || !Friends.get().shouldAttack(player)) continue;
+                if (!Friends.get().shouldAttack(player)) continue;
 
                 if (ignoreNakeds.get()) {
                     if (player.getOffhandItem().isEmpty()
@@ -1355,6 +1356,30 @@ public class CrystalAura extends Module {
 
         public boolean matches(PauseMode process) {
             return this == process || this == PauseMode.Both;
+        }
+    }
+
+    // Kept for addons compiled against the earlier 26.3 builds of this fork, which reference CrystalAura.SwingMode
+    public enum SwingMode {
+        Both,
+        Packet,
+        Client,
+        None;
+
+        public boolean packet() {
+            return this == Packet || this == Both;
+        }
+
+        public boolean client() {
+            return this == Client || this == Both;
+        }
+
+        public void attackSwing(InteractionHand hand) {
+            meteordevelopment.meteorclient.utils.player.SwingMode.valueOf(name()).attackSwing(hand);
+        }
+
+        public void interactSwing(InteractionHand hand) {
+            meteordevelopment.meteorclient.utils.player.SwingMode.valueOf(name()).interactSwing(hand);
         }
     }
 
