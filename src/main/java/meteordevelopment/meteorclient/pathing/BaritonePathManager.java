@@ -6,6 +6,7 @@
 package meteordevelopment.meteorclient.pathing;
 
 import baritone.api.BaritoneAPI;
+import baritone.api.event.events.RotationMoveEvent;
 import baritone.api.pathing.goals.Goal;
 import baritone.api.pathing.goals.GoalGetToBlock;
 import baritone.api.pathing.goals.GoalXZ;
@@ -107,6 +108,14 @@ public class BaritonePathManager implements IPathManager {
     @Override
     public float getTargetPitch() {
         return BaritoneAPI.getProvider().getPrimaryBaritone().getPlayerContext().playerRotations().getPitch();
+    }
+
+    @Override
+    public float getMovementYaw(float playerYaw) {
+        // With free look Baritone swaps its yaw in through this event, only while the player is being moved.
+        RotationMoveEvent event = new RotationMoveEvent(RotationMoveEvent.Type.MOTION_UPDATE, playerYaw, mc.player.getXRot());
+        BaritoneAPI.getProvider().getPrimaryBaritone().getGameEventHandler().onPlayerRotationMove(event);
+        return event.getYaw();
     }
 
     @Override
