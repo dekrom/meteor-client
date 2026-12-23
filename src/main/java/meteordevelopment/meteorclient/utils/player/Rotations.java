@@ -9,6 +9,7 @@ import meteordevelopment.meteorclient.MeteorClient;
 import meteordevelopment.meteorclient.events.entity.player.SendMovementPacketsEvent;
 import meteordevelopment.meteorclient.events.game.GameLeftEvent;
 import meteordevelopment.meteorclient.events.world.TickEvent;
+import meteordevelopment.meteorclient.pathing.PathManagers;
 import meteordevelopment.meteorclient.systems.config.Config;
 import meteordevelopment.meteorclient.utils.PreInit;
 import meteordevelopment.meteorclient.utils.entity.Target;
@@ -295,7 +296,7 @@ public class Rotations {
         int forward = (input.forward() ? 1 : 0) - (input.backward() ? 1 : 0);
         if (strafe == 0 && forward == 0) return input;
 
-        double deltaYawRad = Math.toRadians(mc.player.getYRot() - serverYaw);
+        double deltaYawRad = Math.toRadians(PathManagers.get().getMovementYaw(mc.player.getYRot()) - serverYaw);
         double cos = Math.cos(deltaYawRad);
         double sin = Math.sin(deltaYawRad);
         double newStrafe = strafe * cos - forward * sin;

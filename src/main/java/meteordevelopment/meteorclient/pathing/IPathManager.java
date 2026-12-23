@@ -40,6 +40,14 @@ public interface IPathManager {
 
     float getTargetPitch();
 
+    /**
+     * The yaw the movement keys are relative to this tick. It differs from the player's own yaw when the path manager
+     * walks somewhere else than the camera looks.
+     */
+    default float getMovementYaw(float playerYaw) {
+        return playerYaw;
+    }
+
     ISettings getSettings();
 
     interface ISettings {
