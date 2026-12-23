@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(WorldBorder.class)
 public abstract class WorldBorderMixin {
-    @Inject(method = "isInsideCloseToBorder", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "isInsideCloseToBorder(DDLnet/minecraft/world/phys/AABB;)Z", at = @At("HEAD"), cancellable = true)
     private void canCollide(CallbackInfoReturnable<Boolean> cir) {
         if (Modules.get().get(Collisions.class).ignoreBorder()) cir.setReturnValue(false);
     }
