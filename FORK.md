@@ -19,7 +19,7 @@ Upstream no longer builds 1.21.5, so they stay here for good.
 | A failed font load leaves the renderer destroyed, so every gui text draw throws until restart | [#6627](https://github.com/MeteorDevelopment/meteor-client/pull/6627), closed upstream, kept here |
 | Chams leaves the polygon offset enabled when NoRender cancels a dead entity | [#6628](https://github.com/MeteorDevelopment/meteor-client/pull/6628), merged upstream for 26.3 |
 | ElytraFly Bounce recasts when *any* living entity stops gliding, sending a stray packet | [#6629](https://github.com/MeteorDevelopment/meteor-client/pull/6629), merged upstream for 26.3 |
-| Config saves copy a temp file over the old one, truncating it first, so a crash mid-save loses the config | [#6630](https://github.com/MeteorDevelopment/meteor-client/pull/6630) |
+| Config saves copy a temp file over the old one, truncating it first, so a crash mid-save loses the config | [#6630](https://github.com/MeteorDevelopment/meteor-client/pull/6630), merged upstream for 26.3 |
 | ESP fade distance is squared twice, so the fade starts at 9 blocks on a setting of 3 | [#6631](https://github.com/MeteorDevelopment/meteor-client/pull/6631), merged upstream for 26.3 |
 | Bold Italic fonts are saved as `"Bold Italic"` and loaded with `valueOf`, so they never persist | [#6632](https://github.com/MeteorDevelopment/meteor-client/pull/6632), merged upstream for 26.3 |
 | The enchantment name cache is the one cache not cleared on resource reload | [#6634](https://github.com/MeteorDevelopment/meteor-client/pull/6634), merged upstream for 26.3 |
