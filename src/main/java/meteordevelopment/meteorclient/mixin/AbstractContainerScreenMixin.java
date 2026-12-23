@@ -5,6 +5,7 @@
 
 package meteordevelopment.meteorclient.mixin;
 
+import com.llamalad7.mixinextras.sugar.Local;
 import meteordevelopment.meteorclient.systems.modules.Modules;
 import meteordevelopment.meteorclient.systems.modules.misc.InventoryTweaks;
 import meteordevelopment.meteorclient.systems.modules.render.BetterTooltips;
@@ -60,6 +61,10 @@ public abstract class AbstractContainerScreenMixin<T extends AbstractContainerMe
     @Shadow
     @Final
     private List<SlotGroup> slotGroups;
+
+    // The mouse buttons that were pressed on a widget, one bit each.
+    @Unique
+    private int widgetPresses;
 
     public AbstractContainerScreenMixin(Component title) {
         super(title);
@@ -136,5 +141,31 @@ public abstract class AbstractContainerScreenMixin<T extends AbstractContainerMe
                 cir.setReturnValue(true);
             }
         }
+    }
+
+    // Since 26.4 a click goes on after a widget took it. Next to the container it then counts as a click outside of it,
+    // and its release throws the stack on the cursor. Both end at the widget.
+    @Inject(method = "mouseClicked", at = @At(value = "INVOKE_ASSIGN", target = "Lnet/minecraft/client/gui/screens/Screen;mouseClicked(Lnet/minecraft/client/input/MouseButtonEvent;Z)Z"), cancellable = true)
+    private void endClickAtWidget(MouseButtonEvent event, boolean doubleClick, CallbackInfoReturnable<Boolean> cir, @Local(name = "mouseClickedResult") boolean widgetTookClick) {
+        int button = 1 << event.button();
+        // Buttons ignore the right mouse button, but the click is still theirs.
+        boolean onWidget = widgetTookClick || getChildAt(event.x(), event.y()).filter(child -> !(child instanceof SlotGroup)).isPresent();
+
+        if (onWidget && getSlotAt(event.x(), event.y()) == null) {
+            widgetPresses |= button;
+            cir.setReturnValue(true);
+        } else {
+            widgetPresses &= ~button;
+        }
+    }
+
+    @Inject(method = "mouseReleased", at = @At("HEAD"), cancellable = true)
+    private void endReleaseAtWidget(MouseButtonEvent event, CallbackInfoReturnable<Boolean> cir) {
+        int button = 1 << event.button();
+        if ((widgetPresses & button) == 0) return;
+
+        widgetPresses &= ~button;
+        super.mouseReleased(event);
+        cir.setReturnValue(true);
     }
 }
