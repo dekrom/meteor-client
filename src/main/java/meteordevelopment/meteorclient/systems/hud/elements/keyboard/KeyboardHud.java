@@ -26,6 +26,7 @@ import meteordevelopment.meteorclient.systems.hud.HudElement;
 import meteordevelopment.meteorclient.systems.hud.HudElementInfo;
 import meteordevelopment.meteorclient.systems.hud.HudRenderer;
 import meteordevelopment.meteorclient.utils.misc.Keybind;
+import meteordevelopment.meteorclient.utils.misc.input.Input;
 import meteordevelopment.meteorclient.utils.misc.input.KeyAction;
 import meteordevelopment.meteorclient.utils.misc.input.KeyBinds;
 import meteordevelopment.meteorclient.utils.render.color.Color;
@@ -734,13 +735,13 @@ public class KeyboardHud extends HudElement {
             if (keybind != null) {
                 if (!keybind.isSet()) return false;
                 return keybind.isKey()
-                    ? Type.KEYBOARD.getOrCreate(keybind.getValue()).getValue() != RELEASE
-                    : Type.MOUSE.getOrCreate(keybind.getValue()).getValue() != RELEASE;
+                    ? InputConstants.isKeyDown(keybind.getValue())
+                    : Input.isButtonPressed(keybind.getValue());
             } else {
-                int key = ((KeyMappingAccessor) binding).meteor$getKey().getValue();
-                return key >= 0 && key < 8
-                    ? Type.MOUSE.getOrCreate(key).getValue() != RELEASE
-                    : Type.KEYBOARD.getOrCreate(key).getValue() != RELEASE;
+                InputConstants.Key key = ((KeyMappingAccessor) binding).meteor$getKey();
+                return key.getType() == InputConstants.Type.MOUSE
+                    ? Input.isButtonPressed(key.getValue())
+                    : InputConstants.isKeyDown(key.getValue());
             }
         }
 
