@@ -40,6 +40,11 @@ These were sent upstream as pull requests and are kept here until they land.
 - Collisions' ignore-border did not reach the check whether the player fits, so sneaking and standing
   up failed at the world border
 - `.fov` stops at 135, as the camera does since 26.4.1
+- Since 26.4 a click on a button next to a container, Inventory Tweaks' Steal and Dump included, goes on as a
+  click outside of it, and with a stack on the cursor it threw the stack. The click and its release end at the
+  button again
+- Silent movement correction left the keys it had turned in Highway Builder's input, so with rotations on the
+  builder stood still or walked sideways
 
 ## Network changes
 
