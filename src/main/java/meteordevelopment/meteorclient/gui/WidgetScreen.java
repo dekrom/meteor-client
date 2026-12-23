@@ -446,8 +446,9 @@ public abstract class WidgetScreen extends Screen {
                 calculateSize();
                 calculateWidgetPositions();
 
-                double x = mc.mouseHandler.getScaledXPos(mc.getWindow());
-                double y = mc.mouseHandler.getScaledYPos(mc.getWindow());
+                double s = mc.getWindow().getGuiScale();
+                double x = mc.mouseHandler.getScaledXPos(mc.getWindow()) * s;
+                double y = mc.mouseHandler.getScaledYPos(mc.getWindow()) * s;
 
                 valid = true;
                 mouseMoved(x, y, x, y);
