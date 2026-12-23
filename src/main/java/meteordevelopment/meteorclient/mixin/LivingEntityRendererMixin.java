@@ -35,7 +35,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import static meteordevelopment.meteorclient.MeteorClient.mc;
-import static org.lwjgl.opengl.GL11C.*;
 
 @Mixin(LivingEntityRenderer.class)
 public abstract class LivingEntityRendererMixin<T extends LivingEntity, S extends LivingEntityRenderState, M extends EntityModel<? super S>> {
@@ -90,7 +89,7 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, S extend
         return RenderTypes.itemTranslucent(Chams.BLANK);
     }
 
-    // Chams - Through walls
+    // NoRender - Dead entities
 
     @Inject(method = "submit(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V", at = @At("HEAD"), cancellable = true)
     private void render$Head(S state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState camera, CallbackInfo ci) {
@@ -99,23 +98,6 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, S extend
 
         if (Modules.get().get(NoRender.class).noDeadEntities() && livingEntity.isDeadOrDying()) {
             ci.cancel();
-            return;
-        }
-
-        if (chams.shouldRender(entity)) {
-            glEnable(GL_POLYGON_OFFSET_FILL);
-            glPolygonOffset(1.0f, -1100000.0f);
-        }
-    }
-
-    @Inject(method = "submit(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V", at = @At("TAIL"))
-    private void render$Tail(S state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState camera, CallbackInfo ci) {
-        Entity entity = ((IEntityRenderState) state).meteor$getEntity();
-        if (!(entity instanceof LivingEntity livingEntity)) return;
-
-        if (chams.shouldRender(livingEntity)) {
-            glPolygonOffset(1.0f, 1100000.0f);
-            glDisable(GL_POLYGON_OFFSET_FILL);
         }
     }
 }
