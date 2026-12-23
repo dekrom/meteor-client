@@ -60,6 +60,7 @@ Fixes this fork carries that are not in the table above.
 - Leaving a world could leave modules running in the main menu and crash the game, when a module switched others back on as it was turned off
 - Crystal Aura kept attacking mobs that were already dead
 - AntiAFK's random jumps could open an elytra by jumping again in mid-air
+- The armor hud's durability numbers were drawn under the armor icons
 
 ## Later upstream fixes
 

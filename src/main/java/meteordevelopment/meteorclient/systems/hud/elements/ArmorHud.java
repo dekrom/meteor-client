@@ -5,7 +5,6 @@
 
 package meteordevelopment.meteorclient.systems.hud.elements;
 
-import meteordevelopment.meteorclient.renderer.text.TextRenderer;
 import meteordevelopment.meteorclient.settings.*;
 import meteordevelopment.meteorclient.systems.hud.Hud;
 import meteordevelopment.meteorclient.systems.hud.HudElement;
@@ -15,6 +14,7 @@ import meteordevelopment.meteorclient.utils.render.color.SettingColor;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import org.joml.Matrix3x2fStack;
 
 import static meteordevelopment.meteorclient.MeteorClient.mc;
 
@@ -171,17 +171,26 @@ public class ArmorHud extends HudElement {
                         default -> "err";
                     };
 
-                    double messageWidth = renderer.textWidth(message);
+                    double textScale = Hud.get().getTextScale() * 2;
+                    double messageWidth = (mc.textRenderer.getWidth(message) + (durabilityShadow.get() ? 1 : 0)) * textScale;
+                    double messageHeight = (mc.textRenderer.fontHeight + (durabilityShadow.get() ? 1 : 0)) * textScale;
 
                     if (orientation.get() == Orientation.Vertical) {
                         armorX = x + 8 * getScale() - messageWidth / 2.0;
-                        armorY = y + (18 * position * getScale()) + (18 * getScale() - renderer.textHeight());
+                        armorY = y + (18 * position * getScale()) + (18 * getScale() - messageHeight);
                     } else {
                         armorX = x + 18 * position * getScale() + 8 * getScale() - messageWidth / 2.0;
-                        armorY = y + (getHeight() - renderer.textHeight());
+                        armorY = y + (getHeight() - messageHeight);
                     }
 
-                    TextRenderer.get().render(message, armorX, armorY, durabilityColor.get(), durabilityShadow.get());
+                    // The text renderers draw right away, before the gui renderer draws the queued items, so their text would sit
+                    // under the armor icons. Queued text is drawn on top of them, like the vanilla stack count.
+                    Matrix3x2fStack matrices = renderer.drawContext.getMatrices();
+                    matrices.pushMatrix();
+                    matrices.scale(1.0f / mc.getWindow().getScaleFactor());
+                    matrices.scale((float) textScale);
+                    renderer.drawContext.drawText(mc.textRenderer, message, (int) (armorX / textScale + 0.5), (int) (armorY / textScale + 0.5), durabilityColor.get().getPacked(), durabilityShadow.get());
+                    matrices.popMatrix();
                 }
             }
         });
