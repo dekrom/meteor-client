@@ -24,6 +24,12 @@ These were sent upstream as pull requests and are kept here until they land.
 - The 26.4 update left line smoothing out, so tracers and box outlines had hard edges. They are
   smoothed again with the OpenGL backend. The Vulkan backend, which Minecraft picks by default since
   26.4, has never smoothed them
+- Leaving the game inside a rotation callback crashed the next tick handler
+- Chams with its shader set to None made raw OpenGL calls, which abort the game on the Vulkan
+  backend. They are gone. They had no effect on OpenGL either: without a shader, chams does not show
+  entities through walls on any backend
+- With silent movement correction, Baritone walked where the camera looked instead of along its path
+  while a module rotated and free look was on
 
 ## Network changes
 
