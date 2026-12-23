@@ -19,7 +19,11 @@ These were sent upstream as pull requests and are kept here until they land.
 ## Other fixes
 
 - Better Chat timestamps crashed on a fresh install until the seconds setting was changed once
+- The keyboard hud always drew the key that opens the modules screen as held, and read it as a mouse button
+  when it was A to D
+- The Super keys did not count as the Super modifier in the event of their own press and release
 - Text boxes never started SDL text input, so typing into any Meteor text box did nothing on 26.3
+- A text box whose suggestions are wider than the box crashed the game
 - Leaving the game inside a rotation callback crashed the next tick handler
 - With silent movement correction, Baritone walked where the camera looked instead of along its path
   while a module rotated and free look was on
