@@ -1,11 +1,12 @@
 # What this fork changes
 
 A build of [Meteor Client](https://github.com/MeteorDevelopment/meteor-client) with a couple of
-bug fixes and the calls home removed. Everything here sits on top of upstream `master`, so it is
-a rebase away from vanilla Meteor at any point.
+bug fixes and the calls home removed. Everything here sits on top of upstream `master` and
+upstream's 26.4 update ([#6877](https://github.com/MeteorDevelopment/meteor-client/pull/6877)),
+which is not merged there yet.
 
-This is **not** an official Meteor build. Releases are versioned `26.3-bephax.<n>` so they cannot
-be mistaken for one.
+This is **not** an official Meteor build. Releases are versioned `26.4.1-bephax.<n>` so they cannot
+be mistaken for one. Minecraft 26.4 is accepted as well.
 
 ## Bug fixes
 
@@ -19,7 +20,10 @@ These were sent upstream as pull requests and are kept here until they land.
 ## Other fixes
 
 - Better Chat timestamps crashed on a fresh install until the seconds setting was changed once
-- Text boxes never started SDL text input, so typing into any Meteor text box did nothing on 26.3
+- Text boxes never started SDL text input, so typing into any Meteor text box did nothing
+- The 26.4 update left line smoothing out, so tracers and box outlines had hard edges. They are
+  smoothed again with the OpenGL backend. The Vulkan backend, which Minecraft picks by default since
+  26.4, has never smoothed them
 
 ## Network changes
 
@@ -47,18 +51,16 @@ endpoint gets blocked by default rather than silently starting to phone home aft
 
 ## Compatibility with earlier builds of this fork
 
-Upstream's own 26.3 moved CrystalAura's swing modes to `utils.player.SwingMode`. Addons were built
-against the earlier 26.3 builds of this fork, so `CrystalAura.swingMode` stays a
-`Setting<CrystalAura.SwingMode>` and `Input.modifiersMatch` stays. An addon built against upstream's
-26.3 that reads `CrystalAura.swingMode` as `utils.player.SwingMode` will not work with this build.
-Upstream also changed `BlockUtils.interact` to return an `InteractionResult`, so an addon that
-calls the old `void` version needs a rebuild.
+An addon built for 26.3 has to be ported to 26.4.1. To keep that small, the members this fork kept on
+26.3 stay here: `CrystalAura.swingMode` is a `Setting<CrystalAura.SwingMode>`, where upstream uses
+`utils.player.SwingMode`, and `Input.modifiersMatch` exists. An addon built against upstream that
+reads `CrystalAura.swingMode` as `utils.player.SwingMode` will not work with this build.
 
 ## Building
 
 ```bash
-./gradlew build               # needs JDK 25, MC 26.3 is unobfuscated so there are no mappings
-./gradlew publishToMavenLocal  # addon builds resolve meteordevelopment:meteor-client:26.3-SNAPSHOT from ~/.m2
+./gradlew build               # needs JDK 25, MC 26.4.1 is unobfuscated so there are no mappings
+./gradlew publishToMavenLocal  # addon builds resolve meteordevelopment:meteor-client:26.4.1-SNAPSHOT from ~/.m2
 ```
 
 Releases are cut by `.github/workflows/release.yml`, run by hand from the Actions tab. It works
