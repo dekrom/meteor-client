@@ -3,7 +3,7 @@
 jdk = "25"
 minecraft = "26.4.1"
 fabric-loader = "0.20.1"
-fabric-api = "0.170.0+26.4.1"
+fabric-api = "0.170.1+26.4.1"
 
 # Plugins
 # Loom (https://github.com/FabricMC/fabric-loom)
@@ -17,9 +17,9 @@ baritone = "26.3-SNAPSHOT"
 # Sodium (https://github.com/CaffeineMC/sodium-fabric)
 sodium = "mc26.4-0.9.4-fabric"
 # Lithium (https://github.com/CaffeineMC/lithium-fabric)
-lithium = "mc26.4-0.27.0-fabric"
+lithium = "mc26.4-0.27.1-fabric"
 # Iris (https://github.com/IrisShaders/Iris)
-iris = "1.12.4+26.4-fabric"
+iris = "1.12.5+26.4.1-fabric"
 # ModMenu (https://github.com/TerraformersMC/ModMenu)
 modmenu = "22.0.0-rc.1"
 # Orbit (https://github.com/MeteorDevelopment/orbit)
