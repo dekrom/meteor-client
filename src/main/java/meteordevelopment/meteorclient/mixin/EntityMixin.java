@@ -70,8 +70,8 @@ public abstract class EntityMixin implements IEntity {
         if (flight.isActive() || noSlow.fluidDrag()) cir.setReturnValue(false);
     }
 
-    @Inject(method = "isInLava", at = @At("HEAD"), cancellable = true)
-    private void onIsInLava(CallbackInfoReturnable<Boolean> cir) {
+    @Inject(method = {"isInLava", "isInLiquid", "isInSwimmableLiquid"}, at = @At("HEAD"), cancellable = true)
+    private void onIsInFluid(CallbackInfoReturnable<Boolean> cir) {
         if ((Object) this != mc.player) return;
 
         Flight flight = Modules.get().get(Flight.class);
