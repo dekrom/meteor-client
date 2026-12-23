@@ -30,6 +30,16 @@ These were sent upstream as pull requests and are kept here until they land.
   entities through walls on any backend
 - With silent movement correction, Baritone walked where the camera looked instead of along its path
   while a module rotated and free look was on
+- The 26.4 update clamps with `Math.clamp`, which throws when the bounds cross. With the theme's scale
+  at a value such as 1.1, about half of all windows crashed as soon as they were drawn. So did a slider
+  whose setting starts above the end of the slider, and dragging a HUD selection larger than the window
+- With Minecraft's GUI scale above 1, scrolling or a new layout lost track of the mouse, so the next
+  click did nothing or hit another widget until the mouse moved
+- No Slow's fluid drag and Flight's Velocity mode did nothing in fluids: the player moved in water as
+  if it were lava
+- Collisions' ignore-border did not reach the check whether the player fits, so sneaking and standing
+  up failed at the world border
+- `.fov` stops at 135, as the camera does since 26.4.1
 
 ## Network changes
 
