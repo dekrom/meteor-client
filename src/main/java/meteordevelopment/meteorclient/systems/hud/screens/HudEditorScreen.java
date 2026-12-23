@@ -406,8 +406,8 @@ public class HudEditorScreen extends WidgetScreen implements Snapper.Container {
             int lastY = y;
 
             int border = Hud.get().border.get();
-            x = Math.clamp(x + deltaX, border, Utils.getWindowWidth() - width - border);
-            y = Math.clamp(y + deltaY, border, Utils.getWindowHeight() - height - border);
+            x = Utils.clamp(x + deltaX, border, Utils.getWindowWidth() - width - border);
+            y = Utils.clamp(y + deltaY, border, Utils.getWindowHeight() - height - border);
 
             for (HudElement element : selection) element.move(x - lastX, y - lastY);
         }

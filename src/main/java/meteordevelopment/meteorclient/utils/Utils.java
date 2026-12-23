@@ -219,6 +219,16 @@ public class Utils {
         return mc.getWindow().getHeight();
     }
 
+    /// Math.clamp throws when min is above max, this returns min then
+    public static double clamp(double value, double min, double max) {
+        return Math.max(min, Math.min(value, max));
+    }
+
+    /// Math.clamp throws when min is above max, this returns min then
+    public static int clamp(int value, int min, int max) {
+        return Math.max(min, Math.min(value, max));
+    }
+
     public static void unscaledProjection() {
         float width = mc.getWindow().getWidth();
         float height = mc.getWindow().getHeight();
