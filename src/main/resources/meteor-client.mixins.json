@@ -64,6 +64,7 @@
     "CloudRendererMixin",
     "CommandSuggestionsMixin",
     "CompassAngleStateMixin",
+    "CompiledRenderPipelineCreateInfoMixin",
     "ComponentMixin",
     "CompressionDecoderMixin",
     "ConnectionMixin",

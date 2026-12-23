@@ -5,7 +5,11 @@
 
 package meteordevelopment.meteorclient.mixin;
 
+import com.mojang.renderpearl.api.pipeline.CompiledRenderPipeline;
+import com.mojang.renderpearl.backend.opengl.GlDevice;
+import com.mojang.renderpearl.backend.opengl.GlProgram;
 import com.mojang.renderpearl.backend.opengl.GlRenderPipeline;
+import com.mojang.renderpearl.backend.opengl.VertexArray;
 import meteordevelopment.meteorclient.mixininterface.IRenderPipeline;
 import org.lwjgl.opengl.GL11C;
 import org.spongepowered.asm.mixin.Mixin;
@@ -15,18 +19,13 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(GlRenderPipeline.class)
-public abstract class GlRenderPipelineMixin implements IRenderPipeline {
+public abstract class GlRenderPipelineMixin {
     @Unique
     private boolean lineSmooth;
 
-    @Override
-    public void meteor$setLineSmooth(boolean lineSmooth) {
-        this.lineSmooth = lineSmooth;
-    }
-
-    @Override
-    public boolean meteor$getLineSmooth() {
-        return lineSmooth;
+    @Inject(method = "<init>", at = @At("TAIL"))
+    private void onInit(GlDevice device, CompiledRenderPipeline.CreateInfo createInfo, GlProgram program, VertexArray vertexArray, CallbackInfo ci) {
+        lineSmooth = ((IRenderPipeline) (Object) createInfo).meteor$getLineSmooth();
     }
 
     @Inject(method = "bind", at = @At("RETURN"))

@@ -5,28 +5,25 @@
 
 package meteordevelopment.meteorclient.mixin;
 
-import com.llamalad7.mixinextras.sugar.Local;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.mojang.blaze3d.pipeline.PipelineBuilder;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.ShaderSource;
 import com.mojang.renderpearl.api.pipeline.CompiledRenderPipeline;
-import com.mojang.renderpearl.backend.api.BackendRenderPipeline;
-import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
-import it.unimi.dsi.fastutil.objects.ReferenceArrayList;
+import com.mojang.renderpearl.api.pipeline.RenderPassLayout;
 import meteordevelopment.meteorclient.mixininterface.IRenderPipeline;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-
-import java.util.concurrent.Executor;
 
 @Mixin(PipelineBuilder.class)
 public abstract class PipelineBuilderMixin {
-    // TODO: 26.4
-    /*@Inject(method = "lambda$compilePipeline$1", at = @At(value = "INVOKE", target = "Ljava/util/concurrent/Executor;execute(Ljava/lang/Runnable;)V"))
-    private static void compilePipeline$lineSmooth(RenderPipeline pipeline, BackendRenderPipeline.Pending backendPendingPipeline, Executor executor, ReferenceArrayList<BackendRenderPipeline.CreateInfo.Shader> shaderCreateInfos, Object2IntOpenHashMap<String> uniformBindings, CallbackInfoReturnable<CompiledRenderPipeline> cir, @Local(name = "backendPipeline") BackendRenderPipeline backendPipeline) {
-        if (backendPipeline instanceof IRenderPipeline iPipeline) {
-            iPipeline.meteor$setLineSmooth(((IRenderPipeline) pipeline).meteor$getLineSmooth());
+    @ModifyReturnValue(method = "generateBackendCreateInfo", at = @At("RETURN"))
+    private CompiledRenderPipeline.@Nullable CreateInfo generateBackendCreateInfo$lineSmooth(CompiledRenderPipeline.@Nullable CreateInfo createInfo, RenderPipeline pipeline, RenderPassLayout.Subpass subpass, ShaderSource shaderSource) {
+        if (createInfo != null) {
+            ((IRenderPipeline) (Object) createInfo).meteor$setLineSmooth(((IRenderPipeline) pipeline).meteor$getLineSmooth());
         }
-    }*/
+
+        return createInfo;
+    }
 }
