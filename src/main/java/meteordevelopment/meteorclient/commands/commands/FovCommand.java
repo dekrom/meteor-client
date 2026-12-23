@@ -18,7 +18,8 @@ public class FovCommand extends Command {
 
     @Override
     public void build(LiteralArgumentBuilder<SuggestionContext> builder) {
-        builder.then(argument("fov", IntegerArgument.integer(1, 180)).executes(context -> {
+        // the camera stops at 135 since 26.4.1
+        builder.then(argument("fov", IntegerArgument.integer(1, 135)).executes(context -> {
             ((IOptionInstance) (Object) mc.options.fov()).meteor$set(context.getArgument("fov", Integer.class));
             return SINGLE_SUCCESS;
         }));
